@@ -25,15 +25,17 @@ jobs:
           java-version: '21'
 
       - name: Install Dependencies
-        run: npm install
+        run: |
+          npm install @capacitor/core@latest @capacitor/cli@latest @capacitor/android@latest @capacitor/filesystem@latest @capacitor/share@latest
+          npm install -D @capacitor/assets@latest
 
       - name: Add Android Platform & Sync
         run: |
           npx cap add android
-          npm run sync
+          npx cap sync android
 
       - name: Generate Custom App Icon
-        run: npm run icons
+        run: npx capacitor-assets generate --android --iconBackgroundColor "#ffffff"
 
       - name: Build Debug APK
         run: |
