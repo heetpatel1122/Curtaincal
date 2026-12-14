@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Curtain Calc</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{color-scheme:light;--bg:#f4f8fc;--card:#ffffff;--tx:#26323f;--mut:#7b8794;--ac:#4a90d9;--gold:#e09a3e;--bd:#e1e8f0;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font-family:"Poppins",system-ui,sans-serif;padding:0 14px 40px;max-width:820px;margin:auto}
+.hero{margin:12px 0;padding:18px;border-radius:20px;color:#fff;background:var(--ac);display:flex;justify-content:space-between;align-items:center;box-shadow:0 8px 20px rgba(74,144,217,.25)}
+.hero h1{margin:0;font-size:1.4rem;letter-spacing:.5px}
+.hero small{opacity:.85}
+.gear{background:rgba(255,255,255,.2);border:0;color:#fff;width:44px;height:44px;border-radius:50%;font-size:1.3rem;cursor:pointer;transition:transform .5s}
+.gear:hover{transform:rotate(120deg)}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:16px;padding:14px;margin-bottom:12px;animation:up .5s both}
+@keyframes up{from{opacity:0;transform:translateY(16px)}}
+label{font-size:.75rem;color:var(--mut);display:block;margin-bottom:3px;text-transform:uppercase;letter-spacing:.6px}
+input{width:100%;padding:10px;border:1.5px solid var(--bd);border-radius:10px;background:var(--bg);color:var(--tx);font-size:1rem;transition:border-color .2s,box-shadow .2s}
+input:focus{outline:0;border-color:var(--ac);box-shadow:0 0 0 3px color-mix(in srgb,var(--ac) 25%,transparent)}
+.acts{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px}
+.acts button{padding:14px 8px;border:0;border-radius:12px;font-size:.95rem;cursor:pointer;color:#fff;background:var(--ac);transition:transform .15s,filter .2s;animation:up .5s both}
+.acts button:hover{filter:brightness(1.08)}
+.acts button:active{transform:scale(.96)}
+.acts .wa{background:#27ae60}
+.acts .sh{background:#1f9d57}
+#toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom,0px));transform:translate(-50%,20px);background:#26323f;color:#fff;padding:10px 16px;border-radius:20px;opacity:0;transition:.3s;z-index:9;font-size:.9rem;pointer-events:none;max-width:90%;text-align:center}
+#toast.on{opacity:1;transform:translate(-50%,0)}
+.line{display:grid;grid-template-columns:1.3fr 1fr 1fr;gap:8px;align-items:end;animation:slide .4s both}
+.line .x{justify-self:end}
+@keyframes slide{from{opacity:0;transform:translateX(-24px)}}
+.line.out{animation:gone .3s forwards}
+@keyframes gone{to{opacity:0;transform:translateX(40px);height:0;margin:0;padding:0}}
+.res{grid-column:1/-1;display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px;padding-bottom:10px;border-bottom:1px dashed var(--bd)}
+.chip{background:color-mix(in srgb,var(--ac) 12%,transparent);border-radius:20px;padding:4px 10px;font-size:.8rem}
+.chip b{color:var(--ac)}
+.chip.gold{background:color-mix(in srgb,var(--gold) 22%,transparent)}
+.chip.gold b{color:var(--gold)}
+.x{background:none;border:0;color:var(--mut);font-size:1.2rem;cursor:pointer;padding:8px}
+.add{width:100%;padding:13px;border:2px dashed var(--ac);background:none;color:var(--ac);border-radius:14px;font-size:1rem;cursor:pointer;transition:.2s}
+.add:hover{background:var(--ac);color:#fff;transform:scale(1.01)}
+.total{background:var(--ac);color:#fff;border:0;display:grid;grid-template-columns:repeat(3,1fr);text-align:center;gap:6px}
+.total span{font-size:.7rem;opacity:.85;text-transform:uppercase;letter-spacing:.8px;display:block}
+.total b{font-size:1.5rem}
+.ov{position:fixed;inset:0;background:rgba(0,0,0,.5);opacity:0;pointer-events:none;transition:.3s;z-index:5}
+.ov.on{opacity:1;pointer-events:auto}
+.drawer{position:fixed;top:0;right:0;bottom:0;width:min(340px,88%);background:var(--card);z-index:6;padding:calc(20px + env(safe-area-inset-top,0px)) 18px 20px;transform:translateX(105%);transition:transform .4s cubic-bezier(.2,.9,.3,1);box-shadow:-10px 0 30px rgba(0,0,0,.12);overflow-y:auto}
+.drawer.on{transform:none}
+.drawer h2{margin:0 0 4px}
+.drawer p{color:var(--mut);font-size:.85rem;margin:0 0 16px}
+.drawer .f{margin-bottom:14px}
+.done{width:100%;padding:12px;border:0;border-radius:12px;background:var(--ac);color:#fff;font-size:1rem;cursor:pointer}
+</style>
+</head>
+<body>
+<div class="hero"><div><h1><span id="hl">🪟</span> Curtain Cal</h1><small>For Vasani Handloom</small></div><button class="gear" onclick="drawer(1)" aria-label="Settings">⚙️</button></div>
+
+<div class="card"><label>Rate (₹ per meter)</label><input id="rt" type="number" inputmode="decimal"></div>
+
+<div id="rows"></div>
+<button class="add" onclick="addRow()">＋ Add curtain</button>
+<br><br>
+<div class="card total"><div><span>Pieces</span><b id="tp">0</b></div><div><span>Meters</span><b id="tm">0</b></div><div><span>Amount</span><b id="ta">₹0</b></div></div>
+<div class="acts">
+<button onclick="saveJPG()">🖼️ Save JPG</button>
+<button onclick="savePDF()">📄 Save PDF</button>
+<button class="wa" onclick="sendWA()">💬 WhatsApp Message</button>
+<button class="sh" onclick="shareImg()">📤 Share Image</button>
+</div>
+<div id="toast"></div>
+
+<div class="ov" id="ov" onclick="drawer(0)"></div>
+<div class="drawer" id="dr">
+<h2>⚙️ Settings</h2><p>All calculation rules live here.</p>
+<div class="f"><label>Panna – fabric width (inches)</label><input id="fw" type="number" inputmode="decimal" value="48"></div>
+<div class="f"><label>Piece – curtain width from 1 panna (inches)</label><input id="pw" type="number" inputmode="decimal" value="20"></div>
+<div class="f"><label>Extra length added (inches)</label><input id="ad" type="number" inputmode="decimal" value="12"></div>
+<div class="f"><label>Inches per meter (divide by)</label><input id="dv" type="number" inputmode="decimal" value="39"></div>
+<div class="f"><label>Shop logo</label><img id="lp" alt="" style="display:none;height:56px;margin-bottom:8px;border-radius:8px"><input id="lg" type="file" accept="image/*"><button type="button" id="lrm" class="x" style="padding:6px 0;font-size:.85rem">Remove logo</button></div>
+<div class="f"><label>Shop name (shown on estimate)</label><input id="sn" type="text" placeholder="Your Shop Name"></div>
+<button class="done" onclick="drawer(0)">Save &amp; Close</button>
+</div>
+
+<script>
+const $=id=>document.getElementById(id);
+const S=['fw','pw','ad','dv','rt','sn'];
+try{S.forEach(k=>{const v=localStorage.getItem('cc_'+k);if(v!==null)$(k).value=v})}catch(e){}
+function drawer(o){$('dr').classList.toggle('on',!!o);$('ov').classList.toggle('on',!!o)}
+function anim(el,to,fmt){
+  const from=+el.dataset.v||0;el.dataset.v=to;const t0=performance.now();
+  (function s(t){const p=Math.min(1,(t-t0)/500),e=1-Math.pow(1-p,3);el.textContent=fmt(from+(to-from)*e);if(p<1)requestAnimationFrame(s)})(t0);
+}
+function addRow(){
+  const d=document.createElement('div');d.className='card line';
+  d.innerHTML='<div class="res"><span class="chip">Pieces <b class="p">0</b></span><span class="chip">Total inches <b class="i">0</b></span><span class="chip gold">Meters <b class="m">0</b></span><span class="chip gold">₹ <b class="a">0</b></span></div>'+
+  '<div><label>Name</label><input type="text" placeholder="Hall"></div><div><label>Width (in)</label><input class="w" type="number" inputmode="decimal"></div><div><label>Length (in)</label><input class="l" type="number" inputmode="decimal"></div><div><label>Qty</label><input class="q" type="number" inputmode="numeric" value="1"></div><div><label>Rate ₹/m</label><input class="r" type="number" inputmode="decimal"></div><button class="x" aria-label="Remove">✕</button>';
+  d.querySelectorAll('input').forEach(i=>i.oninput=calc);
+  d.querySelector('.x').onclick=()=>{d.classList.add('out');setTimeout(()=>{d.remove();calc()},300)};
+  $('rows').appendChild(d);
+}
+function calc(){
+  const pw=+$('pw').value||20,ad=+$('ad').value||0,dv=+$('dv').value||39,rt=+$('rt').value||0;
+  try{S.forEach(k=>localStorage.setItem('cc_'+k,$(k).value))}catch(e){}
+  let tp=0,tm=0,ta=0;
+  document.querySelectorAll('#rows .line:not(.out)').forEach(d=>{
+    const w=+d.querySelector('.w').value||0,l=+d.querySelector('.l').value||0,q=Math.max(1,+d.querySelector('.q').value||1);
+    const pcs=w>0?Math.ceil(w/pw)*q:0,inch=pcs*(l+ad),m=inch/dv,rr=d.querySelector('.r').value,a=m*(rr===''?rt:+rr);
+    anim(d.querySelector('.p'),pcs,v=>Math.round(v));
+    anim(d.querySelector('.i'),inch,v=>v.toFixed(0));
+    anim(d.querySelector('.m'),m,v=>v.toFixed(2));
+    anim(d.querySelector('.a'),a,v=>Math.round(v));
+    tp+=pcs;tm+=m;ta+=a;
+  });
+  anim($('tp'),tp,v=>Math.round(v));anim($('tm'),tm,v=>v.toFixed(2));anim($('ta'),ta,v=>'₹'+Math.round(v));
+}
+S.forEach(k=>$(k).oninput=calc);
+addRow();calc();
+
+let LOGO=null;
+function setLogo(u){
+  if(!u){LOGO=null;$('hl').textContent='🪟';$('lp').style.display='none';return}
+  LOGO=new Image();LOGO.src=u;
+  $('hl').innerHTML='<img src="'+u+'" alt="" style="height:30px;vertical-align:middle;border-radius:6px;background:#fff;padding:2px">';
+  $('lp').src=u;$('lp').style.display='block';
+}
+$('lg').onchange=e=>{
+  const f=e.target.files[0];if(!f)return;
+  const r=new FileReader();
+  r.onload=()=>{const im=new Image();im.onload=()=>{
+    const s=Math.min(1,256/Math.max(im.width,im.height)),c=document.createElement('canvas');
+    c.width=Math.round(im.width*s);c.height=Math.round(im.height*s);
+    c.getContext('2d').drawImage(im,0,0,c.width,c.height);
+    const u=c.toDataURL('image/png');
+    try{localStorage.setItem('cc_logo',u)}catch(x){}
+    setLogo(u);
+  };im.src=r.result};
+  r.readAsDataURL(f);
+};
+$('lrm').onclick=()=>{try{localStorage.removeItem('cc_logo')}catch(x){}setLogo(null);$('lg').value=''};
+try{const u=localStorage.getItem('cc_logo');if(u)setLogo(u)}catch(e){}
+
+function toast(t){const e=$('toast');e.textContent=t;e.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove('on'),3200)}
+function getData(){
+  const pw=+$('pw').value||20,ad=+$('ad').value||0,dv=+$('dv').value||39,rt=+$('rt').value||0;
+  const rows=[];let tp=0,tm=0,ta=0;
+  document.querySelectorAll('#rows .line:not(.out)').forEach(d=>{
+    const w=+d.querySelector('.w').value||0,l=+d.querySelector('.l').value||0,q=Math.max(1,+d.querySelector('.q').value||1);
+    if(!w||!l)return;
+    const pcs=Math.ceil(w/pw)*q,m=pcs*(l+ad)/dv,rr=d.querySelector('.r').value,rate=rr===''?rt:+rr,a=m*rate;
+    rows.push({n:d.querySelector('input[type=text]').value||'Curtain',w,l,q,pcs,m,rate,a});tp+=pcs;tm+=m;ta+=a;
+  });
+  return{rows,tp,tm,ta,rt,shop:$('sn').value.trim()||'Curtain Shop'};
+}
+function fname(ext){const d=new Date(),p=n=>String(n).padStart(2,'0');return 'estimate-'+d.getFullYear()+p(d.getMonth()+1)+p(d.getDate())+'-'+p(d.getHours())+p(d.getMinutes())+p(d.getSeconds())+'.'+ext}
+function drawEst(D){
+  const W=900,rh=44,ty=135,n=D.rows.length,H=ty+rh*(n+2)+80;
+  const c=document.createElement('canvas');c.width=W*2;c.height=H*2;
+  const x=c.getContext('2d');x.scale(2,2);
+  x.fillStyle='#fff';x.fillRect(0,0,W,H);
+  x.fillStyle='#4a90d9';x.fillRect(0,0,W,110);
+  const lx=(LOGO&&LOGO.complete&&LOGO.naturalWidth)?130:30;
+  if(lx>30){x.fillStyle='#fff';x.beginPath();if(x.roundRect)x.roundRect(30,15,80,80,12);else x.rect(30,15,80,80);x.fill();const s=Math.min(70/LOGO.naturalWidth,70/LOGO.naturalHeight),iw=LOGO.naturalWidth*s,ih=LOGO.naturalHeight*s;x.drawImage(LOGO,70-iw/2,55-ih/2,iw,ih)}
+  x.fillStyle='#fff';x.textAlign='left';x.font='700 30px sans-serif';x.fillText(D.shop,lx,52);
+  x.font='16px sans-serif';x.fillText('Curtain Estimate',lx,82);
+  x.textAlign='right';x.fillText(new Date().toLocaleDateString('en-IN'),W-30,52);
+  const cols=[['#',34,'left'],['Item',70,'left'],['Size (W × L in)',275,'left'],['Qty',490,'right'],['Pcs',555,'right'],['Meters',645,'right'],['Rate/m',745,'right'],['Amount',870,'right']];
+  x.fillStyle='#eaf2fb';x.fillRect(20,ty,W-40,rh);
+  const put=(vals,y,bold)=>{x.fillStyle='#26323f';x.font=(bold?'700 ':'400 ')+'16px sans-serif';cols.forEach((cl,i)=>{x.textAlign=cl[2];x.fillText(String(vals[i]),cl[1],y+28)})};
+  put(cols.map(cl=>cl[0]),ty,true);
+  D.rows.forEach((r,i)=>{
+    const y=ty+rh*(i+1);
+    if(i%2==1){x.fillStyle='#f7fafd';x.fillRect(20,y,W-40,rh)}
+    put([i+1,r.n.slice(0,18),r.w+' × '+r.l,r.q,r.pcs,r.m.toFixed(2),'₹'+r.rate,'₹'+Math.round(r.a)],y,false);
+  });
+  const yt=ty+rh*(n+1);
+  x.fillStyle='#4a90d9';x.fillRect(20,yt,W-40,2);
+  put(['','Total','','',D.tp,D.tm.toFixed(2),'','₹'+Math.round(D.ta)],yt,true);
+  x.fillStyle='#7b8794';x.textAlign='center';x.font='15px sans-serif';x.fillText('Thank you for your business!',W/2,H-28);
+  return c;
+}
+function toBlob(c){return new Promise(r=>c.toBlob(r,'image/jpeg',.92))}
+function b64(blob){return new Promise(r=>{const f=new FileReader();f.onload=()=>r(String(f.result).split(',')[1]);f.readAsDataURL(blob)})}
+function makePdf(jpg,cw,ch,w,h){
+  const enc=new TextEncoder(),parts=[],off=[];let len=0;
+  const push=b=>{if(typeof b==='string')b=enc.encode(b);parts.push(b);len+=b.length};
+  push('%PDF-1.4\n');
+  off[1]=len;push('1 0 obj\n<</Type/Catalog/Pages 2 0 R>>\nendobj\n');
+  off[2]=len;push('2 0 obj\n<</Type/Pages/Kids[3 0 R]/Count 1>>\nendobj\n');
+  off[3]=len;push('3 0 obj\n<</Type/Page/Parent 2 0 R/MediaBox[0 0 '+w+' '+h+']/Resources<</XObject<</Im0 4 0 R>>>>/Contents 5 0 R>>\nendobj\n');
+  off[4]=len;push('4 0 obj\n<</Type/XObject/Subtype/Image/Width '+cw+'/Height '+ch+'/ColorSpace/DeviceRGB/BitsPerComponent 8/Filter/DCTDecode/Length '+jpg.length+'>>\nstream\n');push(jpg);push('\nendstream\nendobj\n');
+  const cs='q '+w+' 0 0 '+h+' 0 0 cm /Im0 Do Q';
+  off[5]=len;push('5 0 obj\n<</Length '+cs.length+'>>\nstream\n'+cs+'\nendstream\nendobj\n');
+  const xr=len;let t='xref\n0 6\n0000000000 65535 f \n';
+  for(let i=1;i<=5;i++)t+=String(off[i]).padStart(10,'0')+' 00000 n \n';
+  push(t+'trailer\n<</Size 6/Root 1 0 R>>\nstartxref\n'+xr+'\n%%EOF');
+  return new Blob(parts,{type:'application/pdf'});
+}
+// share=false -> save file. share=true -> open share sheet (WhatsApp etc.)
+async function deliver(blob,name,share){
+  const C=window.Capacitor;
+  try{
+    if(C&&C.isNativePlatform&&C.isNativePlatform()){
+      const P=C.Plugins,data=await b64(blob);
+      if(!share){
+        try{
+          await P.Filesystem.writeFile({path:'CurtainCalc/'+name,data:data,directory:'DOCUMENTS',recursive:true});
+          toast('Saved: Documents/CurtainCalc/'+name);return;
+        }catch(e){}
+      }
+      const r=await P.Filesystem.writeFile({path:name,data:data,directory:'CACHE'});
+      await P.Share.share({title:name,files:[r.uri]});return;
+    }
+    const file=new File([blob],name,{type:blob.type});
+    if(share&&navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file]});return}
+    const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();a.remove();
+    toast(share?'Sharing not supported here. File saved instead.':'Saved '+name);
+  }catch(e){if(!e||e.name!=='AbortError')toast('Could not save: '+(e&&e.message||e))}
+}
+function need(){const D=getData();if(!D.rows.length){toast('Enter width and length first');return null}return D}
+async function saveJPG(){const D=need();if(!D)return;deliver(await toBlob(drawEst(D)),fname('jpg'),false)}
+async function shareImg(){const D=need();if(!D)return;deliver(await toBlob(drawEst(D)),fname('jpg'),true)}
+async function savePDF(){
+  const D=need();if(!D)return;const c=drawEst(D);
+  const jpg=new Uint8Array(await (await toBlob(c)).arrayBuffer());
+  deliver(makePdf(jpg,c.width,c.height,c.width/2,c.height/2),fname('pdf'),false);
+}
+function sendWA(){
+  const D=need();if(!D)return;
+  const L=['*'+D.shop+'* - Curtain Estimate','Date: '+new Date().toLocaleDateString('en-IN'),''];
+  D.rows.forEach((r,i)=>L.push((i+1)+') '+r.n+' - '+r.w+' x '+r.l+' in, Qty '+r.q+' = '+r.pcs+' pcs, '+r.m.toFixed(2)+' m @ Rs '+r.rate+' = Rs '+Math.round(r.a)));
+  L.push('','Total: '+D.tp+' pcs, '+D.tm.toFixed(2)+' m','*Amount: Rs '+Math.round(D.ta)+'*');
+  window.open('https://wa.me/?text='+encodeURIComponent(L.join('\n')),'_blank');
+}
+</script>
+</body>
+</html>

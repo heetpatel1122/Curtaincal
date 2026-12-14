@@ -1,0 +1,6 @@
+{
+  "appId": "com.vasanihandloom.curtaincalc",
+  "appName": "Curtain Calc",
+  "webDir": "www",
+  "bundledWebRuntime": false
+}
